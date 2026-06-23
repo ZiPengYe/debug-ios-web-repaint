@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+  <meta http-equiv="cache-control" content="no-cache">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="wap-font-scale" content="no">
+  <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+  <title>ID1039781</title>
+  <style type="text/css">
+  html {
+    /* 无影响, 用于观察 */
+    font-family: -apple-system-font, "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "\5FAE\8F6F\96C5\9ED1", sans-serif;
+  }
+  .top {
+    /*
+     * @IMPORTANT 该默认高度(表现为: 文本截断一半)
+     * 对应截图 `1782180978014-IMG_0693.png`
+     */
+    height: 8.4074074vw;
+
+    /*
+     * @IMPORTANT 默认高度为0(表现为: 原来该被截断的文案整段没有更新)
+     * 对应截图 `1782180978014-IMG_0694.png`
+     */
+    /* height: 0; */
+
+    background-color: lightgoldenrodyellow; /* @NON-IMPORTANT, 用于观察 */
+  }
+  .top.top-change {
+    /* @IMPORTANT 高度发生变化 */
+    height: 11.8055555vw;
+  }
+  .bottom {
+    /* @IMPORTANT 手动设置高度 */
+    height: 138.8888889vw;
+    /* @IMPORTANT 手动模拟y轴滚动 */
+    padding-bottom: 148.0555556vw;
+    box-sizing: border-box;
+    overflow-y: auto;
+
+    background: linear-gradient(180deg, lightgreen, lightcoral); /* @NON-IMPORTANT, 用于观察 */
+  }
+  .bottom .list {
+    padding: 6.2962963vw 0;
+
+    /*
+     * @NON-IMPORTANT 移除flex布局后, 依旧复现, 被截断的依旧是那几个value
+     * 移除flex后, 对应截图 `1782180978014-IMG_0696.png`
+     */
+    /* display: flex; */
+    /* flex-wrap: wrap; */
+    background-color: lightblue; /* @NON-IMPORTANT, 用于观察 */
+  }
+  .bottom .list .item {
+    width: 25%;
+  }
+  .bottom .list .item.item-fill {
+    padding-bottom: 6.2962963vw;
+  }
+  .bottom .list .item .value {
+    /* @IMPORTANT */
+    line-height: 6.2962963vw;
+
+    /* @IMPORTANT 当 .top 有初始高度时, 将line-height设置为1em, 症状为 不刷新 */
+    /* line-height: 1em; */
+  }
+  .bottom .list .item .fill {
+    height: 6.2962963vw;
+  }
+  </style>
+</head>
+<!-- font-size 为无关因素 -->
+<body style="font-size: 12px;">
+  <main id="app" v-cloak>
+    <!-- @IMPORTANT 高度发生变化 -->
+    <div class="top"></div>
+    <div class="bottom">
+        <div class="list">
+            <div class="item">
+                <div class="value">1</div>
+                <div class="value">1</div>
+            </div>
+            <div class="item">
+                <div class="value">1</div> <!-- 被截断 -->
+                <div class="value">2</div>
+            </div>
+            <div class="item">
+                <div class="value">1</div> <!-- 被截断 -->
+                <div class="fill"></div>
+            </div>
+            <div class="item">
+                <div class="value">1</div> <!-- 被截断 -->
+                <div class="fill">4</div>
+            </div>
+            <div class="item item-fill">
+                <div class="value">1</div> <!-- 被截断 -->
+            </div>
+        </div>
+    </div>
+  </main>
+  <script>
+  // 更新后强制一次整层重绘实验 (没有用, 依然会被截断或者没有更新)
+  const tryRepaint = () => {
+    const bottomEl = document.querySelector('.bottom');
+    // 如果设置了 display: none, 再设置回来
+    // 1. 并不会正常渲染, 但是点击一下页面就能看到正常渲染了(iPhone12, iOS 18.5 Safari)
+    // 2. 能正常渲染, 是必要设置!(iPhone13 mini, iOS 18.7.8 Safari)
+    // 3. 能正常渲染, 是必要设置!(iPhone13, iOS 26.5 Safari; iPhone16 pro, iOS 26.5 Safari)
+    bottomEl.style.display = 'none';
+    bottomEl.offsetHeight; // 读取offsetHeight是必要操作, 用来触发重绘(仅靠设置display: none/block是无法触发重绘的)
+    bottomEl.style.display = '';
+  }
+  // 延迟, 用来模拟异步更新数据的场景, 以便复现问题
+  // 补充: iPhone12, iOS 16 Safari 无法复现Bug!
+  setTimeout(() => {
+    const valueEls = Array.from(document.querySelectorAll('.value'))
+    valueEls[0].innerHTML = '22.345'
+    valueEls[1].innerHTML = '67.890'
+    valueEls[2].innerHTML = '67.890'
+    valueEls[4].innerHTML = '54.321'
+    valueEls[5].innerHTML = '69986'
+    valueEls[6].innerHTML = '12.345'
+
+    // 使用 rAF 来设置 .top 的高度变化后, bug无法复现, 内容正常渲染了
+    // requestAnimationFrame(() => {
+      const topEl = document.querySelector('.top')
+      topEl.classList.add('top-change')
+    // })
+    // tryRepaint()
+  }, 20)
+  </script>
+</body>
+</html>
